@@ -302,6 +302,19 @@ class Database:
             cursor.execute(query, user_ids)
             return Song.from_db(cursor)
         
+    def get_random_high_rated_song_by(self, user_id: int, min_rating: int) -> Optional[Song]:
+        with sqlite3.connect(self.db_name) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT s.*
+                FROM Songs s
+                JOIN Ratings r ON s.song_id = r.song_id
+                WHERE r.user_id = ? AND r.rating >= ?
+                ORDER BY RANDOM()
+                LIMIT 1
+            """, (user_id, min_rating))
+            return Song.from_db(cursor)
+
     def get_playlist(self, playlist_id: Union[int, str]) -> Optional[Playlist]:
         with sqlite3.connect(self.db_name) as conn:
             cursor = conn.cursor()

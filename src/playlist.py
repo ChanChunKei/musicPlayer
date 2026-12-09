@@ -1,7 +1,10 @@
-from typing import Callable
+from typing import Callable, Optional
 
 from song import DownloadState, NullSong, Song
 from database import database
+
+# Songs must be rated at least this to be picked by HighRatedSongsPlaylist
+MIN_HIGH_RATING = 4
 
 class Playlist:
     def __init__(self, id: int, name: str) -> None:
@@ -24,6 +27,26 @@ class AllAvailableCachedSongsPlaylist(Playlist):
         whos_listening = self.whos_listening()
         song = database.get_random_song_rated_not_low_by_users(whos_listening)
         return Song.from_db_song(song, DownloadState.Downloaded) if song else NullSong()
+
+class HighRatedSongsPlaylist(Playlist):
+    playlist_name = "My Top Rated Songs"
+    playlist_id = -2
+
+    def __init__(self) -> None:
+        super().__init__(self.playlist_id, self.playlist_name)
+        self.user_id: Optional[int] = None
+        self.min_rating: int = MIN_HIGH_RATING
+
+    def get_next(self) -> Song:
+        if self.user_id is None:
+            return NullSong()
+
+        song = database.get_random_high_rated_song_by(self.user_id, self.min_rating)
+
+        if song is None:
+            return NullSong()
+
+        return Song.from_db_song(song, DownloadState.Downloaded)
 
 class FilePlaylist(Playlist):
     def __init__(self, id: int, name: str) -> None:
@@ -51,6 +74,6 @@ class FilePlaylist(Playlist):
 
     @staticmethod
     def all_available_playlists() -> "list[Playlist]":
-        playlists: list[Playlist] = [AllAvailableCachedSongsPlaylist()]
+        playlists: list[Playlist] = [AllAvailableCachedSongsPlaylist(), HighRatedSongsPlaylist()]
         playlists += [FilePlaylist(p.id, p.name) for p in database.get_all_playlists()]
         return playlists

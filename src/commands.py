@@ -20,9 +20,10 @@ class VolumeCommand:
 		self.volume = volume
 
 class ChangePlaylistCommand:
-	def __init__(self, id: int, shuffle: bool) -> None:
+	def __init__(self, id: int, shuffle: bool, user_id: Optional[int]) -> None:
 		self.id = id
 		self.shuffle = shuffle
+		self.user_id = user_id
 
 class CreatePlaylistFromUrlCommand:
 	def __init__(self, url: str) -> None:

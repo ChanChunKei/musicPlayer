@@ -1,7 +1,8 @@
 import logging
+from typing import Optional
 
 from playing_song import NullPlayingSong, PlayingSong
-from playlist import AllAvailableCachedSongsPlaylist, FilePlaylist, Playlist
+from playlist import AllAvailableCachedSongsPlaylist, FilePlaylist, HighRatedSongsPlaylist, Playlist
 from song import DownloadState, Song
 from database import database
 
@@ -15,6 +16,7 @@ class SongQueue:
 		self.recently_played: list[Song] = []
 
 		self.default_all_playlist = AllAvailableCachedSongsPlaylist()
+		self.high_rated_playlist = HighRatedSongsPlaylist()
 		self.playlist: Playlist = self.default_all_playlist
 
 	def queue_song(self, song: Song) -> None:
@@ -76,8 +78,13 @@ class SongQueue:
 			logging.debug(f"Removing {to_remove.name} (failed to download)")
 			self.up_next.remove(to_remove)
 
-	def change_playlist(self, id: int, shuffle: bool) -> None:
-		if id != self.playlist.id:
+	def change_playlist(self, id: int, shuffle: bool, user_id: Optional[int]) -> None:
+		if id == HighRatedSongsPlaylist.playlist_id:
+			# This playlist can be "different" if the user it's referring to is changed,
+			# even though its ID is the same.
+			self.high_rated_playlist.user_id = user_id
+			self.playlist = self.high_rated_playlist
+		elif id != self.playlist.id:
 			if id == self.default_all_playlist.id:
 				logging.info(f"Changing playlist back to default all song playlist")
 				self.playlist = self.default_all_playlist

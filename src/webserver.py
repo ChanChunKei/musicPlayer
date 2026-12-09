@@ -5,6 +5,7 @@ from typing import NoReturn, Optional, Union
 
 from database import database
 from mutex import Mutex
+from playlist import HighRatedSongsPlaylist, MIN_HIGH_RATING
 from song import DownloadState, Song
 from song_queue import SongQueue
 from commands import Command, PlayCommand, PauseCommand, QueueCommand, SkipCommand, VolumeCommand, ChangePlaylistCommand, CreatePlaylistFromUrlCommand, DeleteCommand
@@ -158,7 +159,22 @@ def setup_routes(event_queue: "queue.Queue[Command]", song_queue: Mutex[SongQueu
 			playlist_id = _get_int_param("playlist_id") or _throw_bad_param("playlist_id")
 			shuffle = _get_bool_param("shuffle")
 
-			event_queue.put_nowait(ChangePlaylistCommand(playlist_id, shuffle))
+			user_id = None
+
+			if playlist_id == HighRatedSongsPlaylist.playlist_id:
+				user = _get_user()
+
+				if user is None:
+					response.status = 403
+					return template("error", error_message="You need to be logged in to play your top rated songs")
+
+				if database.get_random_high_rated_song_by(user.id, MIN_HIGH_RATING) is None:
+					response.status = 400
+					return template("error", error_message="You haven't rated any songs highly enough to play them yet")
+				
+				user_id = user.id
+
+			event_queue.put_nowait(ChangePlaylistCommand(playlist_id, shuffle, user_id))
 		except:
 			logging.exception("Bad input for playlist endpoint")
 			response.status = 400
