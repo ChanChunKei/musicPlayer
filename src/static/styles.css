@@ -149,6 +149,10 @@ h2:after {
   border: none;
 }
 
+#upcoming {
+  padding-left: 0;
+}
+
 #upcoming ol {
   list-style: none;
   margin: 0;
@@ -168,7 +172,7 @@ h2:after {
 }
 
 #upcoming li img {
-  max-width: 150px;
+  width: 100%;
 }
 
 #upcoming > div {
