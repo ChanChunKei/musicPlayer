@@ -25,36 +25,40 @@ page_link_url = lambda search, page: f"?search={search}&page={page}" if search e
             % for s in songs:
                 % # Can be either a Song or a SearchResult, so act accordingly:
                 % if hasattr(s, "downloading"):
-                    <li class="flex_and_centre">
+                    <li>
                         <img src="data:image/jpg;base64, {{s.thumbnail_base64()}}" alt="{{s.name}}" />
-                        <span class="flex_fill">{{s.name}}</span>
-                        <span>
-                            <form method="POST" action="/songs/play">
-                                <input type="hidden" name="id" value="{{s.id}}" />
-                                <input type="hidden" name="search" value="{{search}}" />
-                                <input type="hidden" name="page" value="{{current_page}}" />
-                                <button type="submit">▶</button>
-                            </form>
-                        </span>
-                        <span>
-                            <!-- <form method="POST" action="/songs/delete">
-                                <input type="hidden" name="id" value="{{s.id}}" />
-                                <input type="hidden" name="search" value="{{search}}" />
-                                <button type="submit">❌</button>
-                            </form> -->
-                        </span>
+                        <div class="flex_and_centre flex_fill">
+                            <span class="flex_fill">{{s.name}}</span>
+                            <span>
+                                <form method="POST" action="/songs/play">
+                                    <input type="hidden" name="id" value="{{s.id}}" />
+                                    <input type="hidden" name="search" value="{{search}}" />
+                                    <input type="hidden" name="page" value="{{current_page}}" />
+                                    <button type="submit">▶</button>
+                                </form>
+                            </span>
+                            <!-- <span>
+                                <form method="POST" action="/songs/delete">
+                                    <input type="hidden" name="id" value="{{s.id}}" />
+                                    <input type="hidden" name="search" value="{{search}}" />
+                                    <button type="submit">❌</button>
+                                </form>
+                            </span> -->
+                        </div>
                     </li>
                 % else:
-                    <li class="flex_and_centre">
+                    <li>
                         <img src="{{s.thumbnail}}" alt="{{s.title}}" />
-                        <span class="flex_fill">{{s.title}}</span>
-                        <span>
-                            <form method="POST" action="/queue">
-                                <input type="hidden" name="url" value="https://www.youtube.com/watch?v={{s.video_id}}" />
-                                <input type="hidden" name="search" value="{{search}}" />
-                                <button type="submit">⬇▶</button>
-                            </form>
-                        </span>
+                        <div class="flex_and_centre flex_fill">
+                            <span class="flex_fill">{{s.title}}</span>
+                            <span>
+                                <form method="POST" action="/queue">
+                                    <input type="hidden" name="url" value="https://www.youtube.com/watch?v={{s.video_id}}" />
+                                    <input type="hidden" name="search" value="{{search}}" />
+                                    <button type="submit">⬇▶</button>
+                                </form>
+                            </span>
+                        </div>
                     </li>
                 % end
             % end

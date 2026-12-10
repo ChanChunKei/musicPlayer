@@ -157,7 +157,10 @@ h2:after {
 
 #upcoming li {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 1em;
+  width: 100%;
 }
 
 #upcoming li:not(:last-child) {
@@ -166,7 +169,6 @@ h2:after {
 
 #upcoming li img {
   max-width: 150px;
-  margin-right: 1em;
 }
 
 #upcoming > div {
