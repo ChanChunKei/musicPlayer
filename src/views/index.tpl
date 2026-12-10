@@ -36,36 +36,41 @@
             <h2>Currently Playing</h2>
             <img src="data:image/jpg;base64, {{song_queue.currently_playing.song.thumbnail_base64()}}" alt="{{song_queue.currently_playing.song.name}}" />
             <div>{{song_queue.currently_playing.song.name}}</div>
+            <meter class="centre" value="{{song_queue.currently_playing.current_elapsed_time_secs() or 0}}" max="{{song_queue.currently_playing.song.length_secs or 1}}"></meter>
             <div>{{song_queue.currently_playing.current_elapsed_time_human_readable()}} / {{song_queue.currently_playing.song.length_human_readable()}}</div>
             <div id="playing_controls" class="controls">
-                %if song_queue.currently_playing.playing_state == PlayingState.Playing:
-                    <form method="POST" action="/pause">
-                        <button type="submit">⏸</button>
-                    </form>
-                %else:
-                    <form method="POST" action="/play">
-                        <button type="submit">▶</button>
-                    </form>
-                %end
-
-                <form method="POST" action="/skip">
-                    <button type="submit">⏭</button>
-                </form>
-
-                <span>
-                    %if current_volume == 0:
-                        🔈
-                    %elif current_volume < 0.4:
-                        🔉
+                <div class="flex_and_centre bottom_spacing">
+                    %if song_queue.currently_playing.playing_state == PlayingState.Playing:
+                        <form class="flex_fill" method="POST" action="/pause">
+                            <button class="centre" type="submit">⏸</button>
+                        </form>
                     %else:
-                        🔊
+                        <form class="flex_fill" method="POST" action="/play">
+                            <button class="centre" type="submit">▶</button>
+                        </form>
                     %end
-                </span>
-                <form id="volume_form" method="POST" action="/volume">
-                    %(vol_min, vol_max, vol_step) = vol_min_max_step
-                    <input type="range" name="volume" min="{{vol_min}}" max="{{vol_max}}" step="{{vol_step}}" value="{{current_volume}}">
-                    <button type="submit">✔</button>
-                </form>
+
+                    <form class="flex_fill" method="POST" action="/skip">
+                        <button class="centre" type="submit">⏭</button>
+                    </form>
+                </div>
+
+                <div class="flex_and_centre">
+                    <span>
+                        %if current_volume == 0:
+                            🔈
+                        %elif current_volume < 0.4:
+                            🔉
+                        %else:
+                            🔊
+                        %end
+                    </span>
+                    <form id="volume_form" class="flex_fill flex_and_centre" method="POST" action="/volume">
+                        %(vol_min, vol_max, vol_step) = vol_min_max_step
+                        <input class="flex_fill" type="range" name="volume" min="{{vol_min}}" max="{{vol_max}}" step="{{vol_step}}" value="{{current_volume}}">
+                        <button type="submit">✔</button>
+                    </form>
+                </div>
             </div>
 
             %if username is not None:

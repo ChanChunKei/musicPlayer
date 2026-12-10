@@ -136,14 +136,6 @@ h2:after {
   text-align: center;
 }
 
-.controls > form {
-  display: inline;
-}
-
-.controls > form:not(:last-child) {
-  margin-right: 0.5em;
-}
-
 .controls button {
   min-width: 50px;
 }
