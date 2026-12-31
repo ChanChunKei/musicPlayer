@@ -8,7 +8,7 @@ from mutex import Mutex
 from playlist import HighRatedSongsPlaylist, MIN_HIGH_RATING
 from song import DownloadState, Song
 from song_queue import SongQueue
-from commands import Command, PlayCommand, PauseCommand, QueueCommand, SkipCommand, VolumeCommand, ChangePlaylistCommand, CreatePlaylistFromUrlCommand, DeleteCommand
+from commands import Command, PlayCommand, PauseCommand, QueueCommand, DownloadCommand, SkipCommand, VolumeCommand, ChangePlaylistCommand, CreatePlaylistFromUrlCommand, DeleteCommand
 from speaker import speaker
 
 from bottle import get, hook, post, run, template, static_file, request, response, redirect
@@ -128,15 +128,13 @@ def setup_routes(event_queue: "queue.Queue[Command]", song_queue: Mutex[SongQueu
 			
 		return redirect("/")
 
-	@post("/queue")
+	@post("/download")
 	def queue():
-		id = ""
-
 		try:
-			id = _get_int_param("id") or _throw_bad_param("id")
-			is_priority = _get_bool_param("priority")
+			url = _get_str_param("url") or _throw_bad_param("url")
+			# is_priority = _get_bool_param("priority")
 
-			event_queue.put_nowait(QueueCommand(id, is_priority))
+			event_queue.put_nowait(DownloadCommand(url))
 		except:
 			logging.exception("Bad input for queue endpoint")
 			response.status = 400

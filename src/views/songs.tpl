@@ -52,7 +52,7 @@ page_link_url = lambda search, page: f"?search={search}&page={page}" if search e
                         <div class="flex_and_centre flex_fill">
                             <span class="flex_fill">{{s.title}}</span>
                             <span>
-                                <form method="POST" action="/queue">
+                                <form method="POST" action="/download">
                                     <input type="hidden" name="url" value="https://www.youtube.com/watch?v={{s.video_id}}" />
                                     <input type="hidden" name="search" value="{{search}}" />
                                     <button type="submit">⬇▶</button>
